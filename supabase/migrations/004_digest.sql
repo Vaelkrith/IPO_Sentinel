@@ -1,0 +1,14 @@
+set search_path=sentinel,public;
+create table digest_state(user_id uuid primary key references users on delete cascade, last_day date not null);
+alter table digest_state enable row level security;
+create index on ipo_gmp_snapshots(source);
+create index on ipo_subscription_snapshots(source);
+create index on market_snapshots(source);
+create index on ipo_documents(source);
+create index on ipo_listing_performance(source);
+create index on ipo_financials(source);
+create index on ipos(source);
+create index on ipo_terms_history(source);
+create index on alert_evaluation_state(ipo_id);
+create index on portfolio_transactions(user_id);
+insert into migrations(version) values ('004');

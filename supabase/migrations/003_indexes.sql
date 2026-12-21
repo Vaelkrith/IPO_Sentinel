@@ -1,0 +1,12 @@
+set search_path=sentinel,public;
+create index on alert_events(ipo_id);
+create index on alert_events(rule_id,user_id);
+create index on alert_events(delivery_id,user_id);
+create index on user_subscriptions(plan);
+create index on portfolio_transactions(application_id,user_id);
+create index on portfolio_applications(ipo_id);
+create index on watchlists(ipo_id);
+create index on audit_logs(user_id);
+create index on alert_rules(ipo_id);
+create index on provider_health(at);
+insert into migrations(version) values('003');
