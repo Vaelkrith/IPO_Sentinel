@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { defaults, type Plan } from './model'
 import { z } from 'zod'
+import { readPublicPremiums } from './public-premiums'
 import { publicIssue, offerOrder } from './filings'
 import { position, prefs, rule } from './schema'
 import { requireThat, Problem } from './db'
@@ -33,12 +34,18 @@ export async function hostedAction(action: string, body: Record<string, unknown>
   if (action === 'state') {
     const { data, error } = await supa.rpc('sentinel_board')
     requireThat(data && !error, 'Supabase market service unavailable.', 503)
-    const own = user ? await supa.rpc('sentinel_account', { action: 'state', payload: {} }) : null
+    const ipos = data.ipos.map(publicIssue).sort(offerOrder)
+    const [own, board] = await Promise.all([
+      user ? supa.rpc('sentinel_account', { action: 'state', payload: {} }) : null,
+      readPublicPremiums(ipos).catch(() => ({ ipos, sources: [], configurationError: true })),
+    ])
     requireThat(!own?.error, 'Unable to load personal settings.', 503)
     const plan = data.plans.find((p: Plan) => p.id === 'Premium')
     return {
       ...data,
-      ipos: data.ipos.map(publicIssue).sort(offerOrder),
+      ipos: board.ipos,
+      quoteSources: board.sources,
+      quoteConfigError: 'configurationError' in board,
       plan: { ...plan, alerts: 3 },
       email: user?.email,
       config: { ...data.config, research: false },

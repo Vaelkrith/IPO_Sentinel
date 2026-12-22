@@ -63,6 +63,7 @@ export type IPO = Profile & {
   observed: string
   first: string
   g: Gmp[]
+  displayQuotes?: Gmp[]
   s: Demand[]
   fin: Financial[]
   docs: Doc[]
@@ -294,6 +295,8 @@ export type Plan = {
 export type Settings = { weights: number[]; announcement: string; research: boolean; alerts: boolean }
 export type State = {
   limited?: boolean
+  quoteSources?: { name: string; ok: boolean; checkedAt: string }[]
+  quoteConfigError?: boolean
   ipos: IPO[]
   prefs: Prefs
   admin: boolean

@@ -43,7 +43,7 @@ import {
 } from '@/lib/model'
 import { useApp, Link, Panel, Select, More, Logo, StarButton, Empty, Spark, Tip, Title } from './ui'
 import { PremiumNotice, PremiumValue } from './Premium'
-import { currentGmp, filingsOnly, offerOrder } from '@/lib/filings'
+import { sourceQuotes, filingsOnly, offerOrder } from '@/lib/filings'
 import { FilingStats, OfferSizes } from './Filings'
 import dynamic from 'next/dynamic'
 const Lines = dynamic(() => import('./Lines'), {
@@ -197,8 +197,10 @@ function value(i: IPO, k: string, w: number[]) {
       return i.high
     case 'Company':
       return i.name
-    case 'GMP ₹':
-      return currentGmp(i)?.gmp
+    case 'Lowest GMP ₹': {
+      const quotes = sourceQuotes(i)
+      return quotes.length ? Math.min(...quotes.map((q) => q.gmp)) : undefined
+    }
     case 'GMP':
       return premium(i, last(i)?.gmp)
     case 'Subscribed':
@@ -230,7 +232,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     [page, jump] = useState(0),
     [f, set] = useState<Record<string, string>>({})
   const issues = watch ? s.ipos.filter((i) => s.watch.includes(i.id)) : ipos
-  const hasQuotes = issues.some((i) => currentGmp(i))
+  const hasQuotes = issues.some((i) => sourceQuotes(i).length > 0)
   const tab = selected || (wide || filings || !issues.some((i) => phase(i) === 'Open') ? 'All' : 'Open')
   const groups = ['All', 'Open', 'Upcoming', 'Closed', 'Listed']
   const list = (t: string) => issues.filter((i) => t === 'All' || phase(i) === t)
@@ -243,7 +245,8 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     (i) =>
       i.name.toLowerCase().includes(q.toLowerCase()) &&
       (!f.sector || i.sector === f.sector) &&
-      (!f.g || Number(premium(i, (filings ? currentGmp(i) : last(i))?.gmp)) >= +f.g) &&
+      (!f.g ||
+        (filings ? sourceQuotes(i) : [last(i)]).some((q) => Number(premium(i, q?.gmp)) >= +f.g)) &&
       (!f.d || Number(bids(i)?.total) >= +f.d) &&
       (!f.m || Number(min(i)) <= +f.m * 100) &&
       (!f.r || Number(scores(i, s.config.weights).risk ?? NaN) <= +f.r) &&
@@ -270,7 +273,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     'Opens',
     'Closes',
     'Price band',
-    ...(hasQuotes ? ['GMP ₹'] : []),
+    ...(hasQuotes ? ['Lowest GMP ₹'] : []),
     'Issue size',
     'Min. investment',
     'Sector',
@@ -391,7 +394,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
                 <>
                   {title('Price band')}
                   {hasQuotes ? (
-                    title('GMP ₹', 'GMP')
+                    title('Lowest GMP ₹', 'GMP')
                   ) : (
                     <th scope="col">
                       <Tip term="GMP" />

@@ -29,6 +29,24 @@ The React client uses same-origin, private JSON requests. Mutations require an O
 | POST /api/webhook | Raw signed Razorpay request with X-Razorpay-Signature and X-Razorpay-Event-Id. |
 | GET or POST /api/unsubscribe?t=… | GET displays a confirmation form. Signed POST supports RFC 8058 one-click operation. |
 
+### Hosted GMP comparison
+
+In the Supabase HTTPS deployment, the server reads `GMP_DISPLAY_FEEDS` as a JSON array, empty by default. Before configuration, review [publication and access requirements](OPERATIONS.md). Use up to three independently sourced feeds with distinct publisher names and HTTPS hosts. Only the name is public. Keep credentials in server environment variables. The following endpoint and data are synthetic fixtures.
+
+```json
+[{"name":"Example publisher","url":"https://data.example.invalid/premiums","key":"example-only"}]
+```
+
+Each endpoint receives a GET with optional bearer authentication and returns a JSON array with at most 1,000 records and a 512 KiB response limit. Redirects are rejected. Map `ipoId` to the exact issue identifier in the board response or [reviewed filings](../supabase/filings.json). Use the original observation timestamp with UTC offset, signed integer paise per share and an optional Boolean dispute flag. A provider using a different format requires an authorised adapter.
+
+```json
+[{"ipoId":"test","at":"2026-12-21T16:59:00+05:30","gmpPaise":1550,"disputed":false}]
+```
+
+At board request time the server reads providers concurrently. Each warm instance shares a pending request and caches results for ten minutes, including failures. Cold starts and concurrent instances can increase upstream call counts. Each request times out after 3.5 seconds. A failed or malformed feed drops out independently. Invalid configuration disables the batch. The board still loads.
+
+`GET /api/state` includes public `quoteSources` with check times and success flags and optional per-issue `displayQuotes` with source, observation time and amount in paise. No historical storage, alert evaluation or emails use these display feeds. The board shows up to three latest valid sources. Percentages use the price band cap. Different quotes produce a spread and require a manual change in the calculator. Matching amounts are still unofficial.
+
 ### Example alert
 
 ```json

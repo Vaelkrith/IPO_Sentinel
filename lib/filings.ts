@@ -1,20 +1,37 @@
-import { last, stale, phase, type IPO, type State } from './model'
+import { stale, phase, type Gmp, type IPO, type State } from './model'
 
 export const filingsOnly = (s: State) =>
   s.limited && s.ipos.every((i) => i.filingUrl && !i.s.length && !i.listing)
 
-// A filing review date is never a quote timestamp. Suppress archived or unconfirmed observations.
+export const sourceId = (name: string) =>
+  name.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
+export const retiredSource = (name: string) =>
+  /^(?:www\.)?(?:ipoalerts(?:\.in)?|ipo ?guru(?:\.in)?|ipo ?ji(?:\.com)?)\b/i.test(name)
+
+// Compare each publisher's latest observation. Reject ambiguous corrections instead
+// of falling back to a superseded quote or counting the same publisher twice.
+export function sourceQuotes(i: IPO, now = Date.now()) {
+  if (i.listed || i.listing) return []
+  const latest = new Map<string, Gmp>()
+  for (const q of i.displayQuotes ? [...i.g, ...i.displayQuotes] : i.g) {
+    const key = sourceId(q.source ?? '')
+    const at = Date.parse(q.at)
+    if (!key || retiredSource(key) || !Number.isFinite(at) || at > now || stale(q.at, now)) continue
+    const prev = latest.get(key)
+    if (!prev || Date.parse(prev.at) < at) latest.set(key, q)
+    else if (Date.parse(prev.at) === at && (prev.gmp !== q.gmp || q.disputed))
+      latest.set(key, { ...prev, disputed: true })
+  }
+  return [...latest.values()]
+    .filter((q) => !q.disputed && Number.isSafeInteger(q.gmp))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || a.source.localeCompare(b.source))
+    .slice(0, 3)
+}
+
+// A calculator must not silently pick one publisher when quotes differ.
 export function currentGmp(i: IPO, now = Date.now()) {
-  const q = last(i)
-  if (!q || q.disputed || !q.source?.trim() || /^ipoalerts\.in\b/i.test(q.source)) return
-  if (
-    !Number.isSafeInteger(q.gmp) ||
-    !Number.isFinite(Date.parse(q.at)) ||
-    Date.parse(q.at) > now ||
-    stale(q.at, now)
-  )
-    return
-  return q
+  const quotes = sourceQuotes(i, now)
+  return quotes.every((q) => q.gmp === quotes[0].gmp) ? quotes[0] : undefined
 }
 
 export function publicIssue(i: IPO): IPO {

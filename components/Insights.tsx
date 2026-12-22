@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import { currentGmp, filingsOnly } from '@/lib/filings'
-import { PremiumValue } from './Premium'
+import { currentGmp, filingsOnly, sourceQuotes } from '@/lib/filings'
+import { PremiumNotice, PremiumValue } from './Premium'
 import { OfferDetail } from './Filings'
 import dynamic from 'next/dynamic'
 import {
@@ -470,6 +470,11 @@ export function Compare() {
             />
           ))}
         </div>
+        {filings && (
+          <Panel>
+            <PremiumNotice available={arr.some((i) => sourceQuotes(i).length > 0)} />
+          </Panel>
+        )}
         {!filings && (
           <Panel title="GMP by issue">
             <Lines issues={arr} metric="GMP %" span="All" />
@@ -485,7 +490,6 @@ export function Compare() {
                     filings
                       ? {
                           Status: phase(i),
-                          GMP: <PremiumValue i={i} />,
                           Opens: dt(i.open),
                           Closes: dt(i.close),
                           'Price band': i.low ? rs(i.low) + ' – ' + rs(i.high) : '—',
@@ -506,6 +510,12 @@ export function Compare() {
                         }
                   }
                 />
+                {filings && (
+                  <div className="compare-quotes">
+                    <h3>GMP by source</h3>
+                    <PremiumValue i={i} />
+                  </div>
+                )}
                 <p>
                   {filings ? i.source : r.label} · {stamp(i.observed)}
                 </p>
@@ -663,6 +673,11 @@ export function History() {
     </>
   )
 }
+function initialChange(i?: IPO) {
+  if (!i || sourceQuotes(i).length === 0) return 0
+  const quote = currentGmp(i)
+  return quote ? quote.gmp / 100 : NaN
+}
 export function Calculator() {
   const { s } = useApp(),
     [id, pick] = useState(selected(s.ipos)?.id || '')
@@ -671,7 +686,7 @@ export function Calculator() {
     price: (i?.high || 0) / 100,
     lot: i?.lot || 1,
     lots: 1,
-    gmp: (i ? currentGmp(i)?.gmp || 0 : 0) / 100,
+    gmp: initialChange(i),
     fees: 0,
     tax: 0,
     cash: 100000,
@@ -695,6 +710,7 @@ export function Calculator() {
     fees = Math.round(v.fees * 100),
     base = buy + Math.round(v.gmp * 100)
   const valid =
+    Number.isSafeInteger(base) &&
     Number.isSafeInteger(amount) &&
     amount > 0 &&
     Number.isInteger(qty) &&
@@ -718,12 +734,15 @@ export function Calculator() {
               ...v,
               price: (t.high || 0) / 100,
               lot: t.lot || 1,
-              gmp: (currentGmp(t)?.gmp || 0) / 100,
+              gmp: initialChange(t),
             })
           }}
         />
       </Title>
       <Panel title="Application assumptions">
+        {i && sourceQuotes(i).length > 0 && !currentGmp(i) && (
+          <p>GMP quotes differ. Enter your own assumed change per share to see scenarios.</p>
+        )}
         <div className="inset">
           <div className="thirds">
             {(Object.keys(v) as (keyof typeof v)[]).map((k) => (
@@ -808,7 +827,7 @@ export function Calculator() {
           </Panel>
         </>
       ) : (
-        <Empty>Enter a positive offer, whole shares and valid charges.</Empty>
+        <Empty>Enter a positive offer, whole shares, an assumed price change and valid charges.</Empty>
       )}
     </>
   )

@@ -1677,9 +1677,6 @@ pre {
 .premium-detail .premium-notice {
   border-bottom: 0;
 }
-.premium-detail .quoted b {
-  font-size: 21px;
-}
 .missing-quote {
   color: var(--sub);
   font-weight: 500;
@@ -1689,7 +1686,12 @@ pre {
   white-space: normal;
   font-weight: 450;
 }
+.gmp-quote .quoted {
+  text-align: inherit;
+  color: var(--text);
+}
 .gmp-quote .quoted small {
+  color: var(--blue);
   white-space: nowrap;
 }
 .gmp-quote .missing-quote {
@@ -1717,5 +1719,116 @@ pre {
   }
   .compactdates {
     white-space: normal;
+  }
+}
+.premium-notice strong {
+  color: var(--text);
+  font-weight: 550;
+}
+.source-checks {
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.source-checks summary {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  width: fit-content;
+  list-style: none;
+  color: var(--mint);
+  padding: 9px 0;
+  cursor: pointer;
+  font-weight: 550;
+}
+.source-checks[open] summary svg {
+  transform: rotate(180deg);
+}
+.source-checks p {
+  margin: 0;
+  padding: 5px 0 11px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.feed-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+}
+.feed-check strong {
+  overflow-wrap: anywhere;
+  font-weight: 550;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+a.feed-check:hover strong {
+  color: var(--blue);
+}
+.quote-list,
+.quote-line small,
+.gmp-quote .quoted b {
+  display: block;
+}
+.quote-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.quote-line:first-child {
+  border: 0;
+}
+.quote-line > span:first-child {
+  overflow-wrap: anywhere;
+}
+.quote-line > span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.quote-line strong {
+  font-size: 13px;
+  font-weight: 570;
+}
+.quote-line b {
+  font-size: 18px;
+  font-weight: 610;
+}
+.quote-line small {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.quote-difference {
+  display: block;
+  color: var(--gold);
+  margin-top: 6px;
+}
+.compare-quotes {
+  padding: 15px 20px 0;
+  border-top: 1px solid var(--line);
+}
+.compare-quotes h3 {
+  margin: 0 0 6px;
+}
+.premium-detail .inset {
+  padding-bottom: 14px;
+}
+@media (max-width: 730px) {
+  .source-checks {
+    padding-inline: 12px;
+  }
+  .gmp-quote .quoted {
+    font-size: 11px;
+  }
+  .gmp-quote .quoted small {
+    font-size: 10px;
   }
 }

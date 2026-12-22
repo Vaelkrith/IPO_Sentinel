@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { cr, dt, ist, min, num, phase, rs, stamp, type IPO } from '@/lib/model'
 import { PremiumNotice, PremiumValue } from './Premium'
-import { currentGmp } from '@/lib/filings'
+import { sourceQuotes } from '@/lib/filings'
 import { Link, Logo, Panel, StarButton, Title, useApp } from './ui'
 
 export function FilingStats() {
@@ -183,7 +183,7 @@ export function OfferDetail({ i }: { i: IPO }) {
             <div className="inset">
               <PremiumValue i={i} />
             </div>
-            <PremiumNotice available={!!currentGmp(i)} />
+            <PremiumNotice available={sourceQuotes(i).length > 0} detail />
           </Panel>
           <Panel title="Bid window">
             <div className="values">

@@ -6,6 +6,8 @@ A Next.js 16 and PostgreSQL application for following Indian public issues, comp
 
 The hosted board contains selected mainboard issues reviewed on 21 and 22 December 2026. Open an issue for its original SEBI filing and the issuer’s price notice when available. The board updates bid status using the calendar. Adding new filings currently requires editorial review. Live quotes, subscription updates and email delivery are offline in this configuration.
 
+The GMP column opens a breakdown by publisher when quotes are available. The hosted tracker supports [up to three independent feeds](docs/API.md#hosted-gmp-comparison). No current feed with confirmed public display rights is connected. A dash means no current quote. Expand **GMP sources** for dated publisher notices. The [operating notes](docs/OPERATIONS.md) cover SEBI guidance, rights and availability.
+
 ## Run the full demonstration
 
 Use Node 24 and npm on a supported, non-root Linux, macOS or Windows account. A local PostgreSQL binary is supplied by the embedded-postgres development package. Run from the project root.
