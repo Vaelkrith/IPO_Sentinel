@@ -3,6 +3,7 @@ import { evaluate, due, quiet, entitlement } from '../lib/alerts'
 import { metrics, defaults, premium, day, scores, type IPO, type Rule } from '../lib/model'
 import { eligible, cohort } from '../lib/history'
 import { verified } from '../lib/billing'
+import { currentGmp } from '../lib/filings'
 import { adapt } from '../lib/market'
 import { createHmac } from 'node:crypto'
 const now = Date.now(),
@@ -114,7 +115,7 @@ it('ignores revised terms and late receipts when testing a strategy', () => {
   expect(cohort([p], 19, 100, 10).result).toEqual(2990)
   expect(cohort([p], 25, 100, 10).n).toBe(0)
 })
-it('validates the documented vendor contract and disagreement threshold', () => {
+it('validates the vendor contract without publishing discontinued ipoalerts quotes', () => {
   const v = adapt({
     id: 'demo',
     name: 'Synthetic',
@@ -126,6 +127,24 @@ it('validates the documented vendor contract and disagreement threshold', () => 
     gmp: { lastUpdatedAt: at, aggregations: { min: 10, max: 22, median: 16 } },
   })
   expect(v.profile.size).toBe(192000000000)
-  expect(v.g?.[0]).toMatchObject({ disputed: true, gmp: 1600 })
+  expect(v.g).toEqual([])
   expect(() => adapt({ unexpected: true })).toThrow()
+})
+
+it('distinguishes zero and negative GMP from missing or unreliable quotes', () => {
+  expect(currentGmp(issue(0), now)?.gmp).toBe(0)
+  expect(currentGmp(issue(-600), now)?.gmp).toBe(-600)
+  expect(currentGmp({ ...issue(0), g: [] }, now)).toBeUndefined()
+  expect(currentGmp(issue(200, 3600001), now)).toBeUndefined()
+  expect(currentGmp(issue(200, -1000), now)).toBeUndefined()
+  for (const patch of [
+    { at: 'bad' },
+    { source: '' },
+    { disputed: true },
+    { source: 'ipoalerts.in · open' },
+  ]) {
+    const i = issue(200)
+    Object.assign(i.g[0], patch)
+    expect(currentGmp(i, now)).toBeUndefined()
+  }
 })

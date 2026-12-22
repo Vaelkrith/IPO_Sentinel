@@ -42,7 +42,8 @@ import {
   stale,
 } from '@/lib/model'
 import { useApp, Link, Panel, Select, More, Logo, StarButton, Empty, Spark, Tip, Title } from './ui'
-import { filingsOnly, offerOrder } from '@/lib/filings'
+import { PremiumNotice, PremiumValue } from './Premium'
+import { currentGmp, filingsOnly, offerOrder } from '@/lib/filings'
 import { FilingStats, OfferSizes } from './Filings'
 import dynamic from 'next/dynamic'
 const Lines = dynamic(() => import('./Lines'), {
@@ -196,6 +197,8 @@ function value(i: IPO, k: string, w: number[]) {
       return i.high
     case 'Company':
       return i.name
+    case 'GMP ₹':
+      return currentGmp(i)?.gmp
     case 'GMP':
       return premium(i, last(i)?.gmp)
     case 'Subscribed':
@@ -227,6 +230,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     [page, jump] = useState(0),
     [f, set] = useState<Record<string, string>>({})
   const issues = watch ? s.ipos.filter((i) => s.watch.includes(i.id)) : ipos
+  const hasQuotes = issues.some((i) => currentGmp(i))
   const tab = selected || (wide || filings || !issues.some((i) => phase(i) === 'Open') ? 'All' : 'Open')
   const groups = ['All', 'Open', 'Upcoming', 'Closed', 'Listed']
   const list = (t: string) => issues.filter((i) => t === 'All' || phase(i) === t)
@@ -239,7 +243,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     (i) =>
       i.name.toLowerCase().includes(q.toLowerCase()) &&
       (!f.sector || i.sector === f.sector) &&
-      (!f.g || Number(premium(i, last(i)?.gmp)) >= +f.g) &&
+      (!f.g || Number(premium(i, (filings ? currentGmp(i) : last(i))?.gmp)) >= +f.g) &&
       (!f.d || Number(bids(i)?.total) >= +f.d) &&
       (!f.m || Number(min(i)) <= +f.m * 100) &&
       (!f.r || Number(scores(i, s.config.weights).risk ?? NaN) <= +f.r) &&
@@ -266,6 +270,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     'Opens',
     'Closes',
     'Price band',
+    ...(hasQuotes ? ['GMP ₹'] : []),
     'Issue size',
     'Min. investment',
     'Sector',
@@ -339,7 +344,8 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
             </Select>
           </label>
           {Object.entries({
-            ...(filings ? {} : { g: 'Min GMP %', d: 'Min demand ×', r: 'Max risk' }),
+            ...(!filings || hasQuotes ? { g: 'Min GMP %' } : {}),
+            ...(filings ? {} : { d: 'Min demand ×', r: 'Max risk' }),
             m: 'Max investment ₹',
             size: 'Min issue ₹ Cr',
             close: 'Close by',
@@ -375,6 +381,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
           </button>
         </div>
       )}
+      {filings && issues.length > 0 && <PremiumNotice available={hasQuotes} />}
       <div className="scroll">
         <table>
           <thead>
@@ -383,6 +390,13 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
               {filings ? (
                 <>
                   {title('Price band')}
+                  {hasQuotes ? (
+                    title('GMP ₹', 'GMP')
+                  ) : (
+                    <th scope="col">
+                      <Tip term="GMP" />
+                    </th>
+                  )}
                   <th>Status</th>
                   {title('Opens')}
                   {title('Closes')}
@@ -435,6 +449,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
                           {i.sector || i.category}
                           {filings && (
                             <span className="compactdates">
+                              <span className={'mobile-phase ' + phase(i)}>{phase(i)} · </span>
                               {dt(i.open)} – {dt(i.close)}
                             </span>
                           )}
@@ -448,6 +463,9 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
                   </td>
                   {filings ? (
                     <>
+                      <td className="gmp-quote">
+                        <PremiumValue i={i} compact />
+                      </td>
                       <td>
                         <span className={'badge ' + phase(i)}>{phase(i)}</span>
                       </td>

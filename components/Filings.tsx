@@ -8,6 +8,8 @@ import {
   ArrowLeft,
 } from 'lucide-react'
 import { cr, dt, ist, min, num, phase, rs, stamp, type IPO } from '@/lib/model'
+import { PremiumNotice, PremiumValue } from './Premium'
+import { currentGmp } from '@/lib/filings'
 import { Link, Logo, Panel, StarButton, Title, useApp } from './ui'
 
 export function FilingStats() {
@@ -164,8 +166,8 @@ export function OfferDetail({ i }: { i: IPO }) {
                 ))}
             </div>
             <p>
-              Offer amounts are maximums unless finalised. GMP and subscription figures are unavailable
-              for this snapshot.
+              Offer amounts are maximums unless finalised. Subscription figures are unavailable for this
+              snapshot.
             </p>
             {min(i) && (
               <div className="pad">
@@ -177,6 +179,12 @@ export function OfferDetail({ i }: { i: IPO }) {
           </Panel>
         </div>
         <aside className="stack">
+          <Panel title="Grey market premium (GMP)" className="premium-detail">
+            <div className="inset">
+              <PremiumValue i={i} />
+            </div>
+            <PremiumNotice available={!!currentGmp(i)} />
+          </Panel>
           <Panel title="Bid window">
             <div className="values">
               <div>

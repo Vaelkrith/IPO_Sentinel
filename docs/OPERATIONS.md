@@ -28,7 +28,11 @@ The feeder obtains a transactional per-provider lease, validates input and saves
 
 ### Data and delivery
 
-Only enable IPOALERTS_KEY on a plan with authorised paging and usage. Enable IPOALERTS_GMP=1 only with the paid add-on. Five status partitions at ten-minute intervals, one page each, use up to 21,600 calls in 30 days. Obtain a custom quota or lower the cadence first. Additional sources must comply with the [feed contract](API.md).
+The [23 November warning](https://www.sebi.gov.in/sebi_data/attachdocs/nov-2026/1795441481174.pdf) cautions against using pre-listing premiums. SEBI’s [16 December 2026 advisory](https://www.sebi.gov.in/legal/advisory-guidance/dec-2026/advisory-on-publication-and-dissemination-of-information-relating-to-grey-market-premium_106308.html) addresses market infrastructure institutions, registered intermediaries, other regulated entities and people acting for them. Assess applicability, publication rights and data provenance before enabling any external quote source. The production release has no approved current GMP feed. The simulated prices in the local demo are synthetic.
+
+The public tracker reads observations with the existing board request. When checking missing GMP, verify the issue ID, source, timestamp and conflict flag. The filings view treats a missing quote as unavailable, excludes disputed or future observations and suppresses quotes older than 60 minutes. A verified issue price, a subscription multiple or a suggested listing price cannot substitute for GMP.
+
+Only enable IPOALERTS_KEY on a plan with authorised paging and usage. The provider has stopped updating GMP. The adapter no longer requests or imports those figures. Five status partitions at ten-minute intervals, one page each, use up to 21,600 calls in 30 days. Obtain a custom quota or lower the cadence first. Additional sources must comply with the [feed contract](API.md).
 
 For Resend verify the sender domain, SPF, DKIM and DMARC, set MAIL_FROM and RESEND_KEY and use a controlled staging recipient. Verify consent, quiet hours and both unsubscribe methods. The immutable message and delivery ID are reused for up to six attempts, expiring before the provider's 24-hour deduplication window. The application stores the submission receipt. Sent means provider acceptance. Delivery, bounce and complaint webhooks require additional integration. In the demonstration, captured means no external request.
 

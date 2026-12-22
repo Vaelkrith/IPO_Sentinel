@@ -127,17 +127,10 @@ const vendor = z.looseObject({
   about: z.string().nullish(),
   strengths: z.array(z.string()).nullish(),
   risks: z.array(z.string()).nullish(),
-  gmp: z
-    .object({
-      lastUpdatedAt: z.string(),
-      aggregations: z.object({ median: z.number(), min: z.number(), max: z.number() }),
-    })
-    .nullish(),
   subscription: z.object({ updatedAt: z.string(), timesSubscribed: z.number() }).nullish(),
 })
 export function adapt(input: unknown, at = new Date().toISOString()) {
-  const a = vendor.parse(input),
-    g = a.gmp?.aggregations
+  const a = vendor.parse(input)
   requireThat(['EQ', 'SME'].includes(a.type), 'Unsupported issue type')
   const price = a.priceRange?.replace(/[₹ ,]/g, '').match(/^(\d+(?:\.\d+)?)(?:[-–](\d+(?:\.\d+)?))?$/)
   const cr = a.issueSize?.replace(/[, ₹]/g, '').match(/^([\d.]+)cr\.?$/i)
@@ -164,15 +157,8 @@ export function adapt(input: unknown, at = new Date().toISOString()) {
       risks: a.risks || undefined,
       listed: a.status === 'listed',
     },
-    g: g
-      ? [
-          {
-            at: a.gmp!.lastUpdatedAt,
-            gmp: rupees(g.median),
-            disputed: !price || rupees(g.max - g.min) > rupees(price[2] || price[1]) * 0.05,
-          },
-        ]
-      : [],
+    // ipoalerts discontinued quote updates. Legacy fields may be returned indefinitely.
+    g: [],
     s: a.subscription ? [{ at: a.subscription.updatedAt, total: a.subscription.timesSubscribed }] : [],
     listing: gain && a.status === 'listed' ? { at, gain: Number(gain) } : undefined,
     docs: a.prospectusUrl ? [{ kind: 'RHP', url: a.prospectusUrl, at }] : [],
@@ -203,11 +189,7 @@ export function feeds() {
           const out = []
           for (let page = 1; page <= Number(env.IPOALERTS_PAGES || 1); page++) {
             const json = await fetchFeed(
-              'https://api.ipoalerts.in/ipos?status=' +
-                status +
-                '&type=EQ,SME&limit=3&page=' +
-                page +
-                (env.IPOALERTS_GMP === '1' ? '&includeGmp=true' : ''),
+              'https://api.ipoalerts.in/ipos?status=' + status + '&type=EQ,SME&limit=3&page=' + page,
               { 'x-api-key': env.IPOALERTS_KEY! },
             )
             const res = z

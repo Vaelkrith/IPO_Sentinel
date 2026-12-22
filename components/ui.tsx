@@ -108,7 +108,7 @@ export function ModalBox({
   )
 }
 export const glossary: Record<string, string> = {
-  GMP: 'Grey market premium is the unofficial difference between the offer price and informal market quotes. It can change rapidly.',
+  GMP: 'Grey market premium is an unofficial, unverified difference between an informal quote and the offer price. It does not predict listing returns.',
   QIB: 'Qualified institutional buyers include banks and large funds.',
   NII: 'Non-institutional investors include high net worth applicants.',
   OFS: 'An offer for sale pays existing owners. The company receives none of that portion.',

@@ -1260,8 +1260,8 @@ progress::-webkit-progress-value {
   .tracker table {
     font-size: 12px;
   }
-  .tracker tr > *:nth-child(2),
-  .tracker tr > *:nth-child(4) {
+  .tracker:not(.filingtable) tr > *:nth-child(2),
+  .tracker:not(.filingtable) tr > *:nth-child(4) {
     display: none;
   }
   .tracker td .company {
@@ -1345,9 +1345,9 @@ progress::-webkit-progress-value {
   }
 }
 @media (max-width: 520px) {
-  .tracker tr > *:nth-child(5),
-  .tracker tr > *:nth-child(7):not(:last-child),
-  .tracker tr > *:nth-child(8) {
+  .tracker:not(.filingtable) tr > *:nth-child(5),
+  .tracker:not(.filingtable) tr > *:nth-child(7):not(:last-child),
+  .tracker:not(.filingtable) tr > *:nth-child(8) {
     display: none;
   }
   .tracker td,
@@ -1615,7 +1615,7 @@ pre {
   }
 }
 @media (max-width: 730px) {
-  .filingtable .minimum {
+  .filingtable tr > *:nth-child(n + 4):not(:last-child) {
     display: none;
   }
   .filingtable .compactdates {
@@ -1630,12 +1630,11 @@ pre {
   }
 }
 @media (max-width: 520px) {
-  .filingtable td.amount,
-  .filingtable tr > *:nth-last-child(2) {
+  .filingtable tr > *:nth-child(2) {
     display: none;
   }
   .filingtable .company {
-    max-width: 195px;
+    max-width: 212px;
   }
   .filingtable .badge {
     font-size: 10px;
@@ -1646,5 +1645,77 @@ pre {
   }
   .filingstat .statdots {
     top: 44%;
+  }
+}
+
+.premium-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--sub);
+  padding: 11px 20px;
+  background: color-mix(in srgb, var(--blue) 4%, var(--panel));
+  border-block: 1px solid var(--line);
+}
+.premium-notice > svg {
+  margin-top: 2px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.premium-notice a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--blue);
+  font-weight: 550;
+}
+.premium-notice a:hover {
+  text-decoration: underline;
+}
+.premium-detail .premium-notice {
+  border-bottom: 0;
+}
+.premium-detail .quoted b {
+  font-size: 21px;
+}
+.missing-quote {
+  color: var(--sub);
+  font-weight: 500;
+}
+.quoted small {
+  display: block;
+  white-space: normal;
+  font-weight: 450;
+}
+.gmp-quote .quoted small {
+  white-space: nowrap;
+}
+.gmp-quote .missing-quote {
+  color: var(--faint);
+}
+.mobile-phase.Open {
+  color: var(--mint);
+}
+.mobile-phase.Upcoming {
+  color: var(--violet);
+}
+@media (max-width: 730px) {
+  .premium-notice {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+  .filingtable tr > *:nth-child(3) {
+    text-align: right;
+  }
+  .filingtable tr > *:last-child {
+    width: 40px;
+  }
+  .filingtable .company {
+    padding-block: 8px;
+  }
+  .compactdates {
+    white-space: normal;
   }
 }

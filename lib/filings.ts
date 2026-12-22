@@ -1,7 +1,21 @@
-import { phase, type IPO, type State } from './model'
+import { last, stale, phase, type IPO, type State } from './model'
 
 export const filingsOnly = (s: State) =>
-  s.limited && s.ipos.every((i) => i.filingUrl && !i.g.length && !i.s.length && !i.listing)
+  s.limited && s.ipos.every((i) => i.filingUrl && !i.s.length && !i.listing)
+
+// A filing review date is never a quote timestamp. Suppress archived or unconfirmed observations.
+export function currentGmp(i: IPO, now = Date.now()) {
+  const q = last(i)
+  if (!q || q.disputed || !q.source?.trim() || /^ipoalerts\.in\b/i.test(q.source)) return
+  if (
+    !Number.isSafeInteger(q.gmp) ||
+    !Number.isFinite(Date.parse(q.at)) ||
+    Date.parse(q.at) > now ||
+    stale(q.at, now)
+  )
+    return
+  return q
+}
 
 export function publicIssue(i: IPO): IPO {
   if (i.source !== 'Approved public summary' || !i.filingUrl) return i

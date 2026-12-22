@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { filingsOnly } from '@/lib/filings'
+import { currentGmp, filingsOnly } from '@/lib/filings'
+import { PremiumValue } from './Premium'
 import { OfferDetail } from './Filings'
 import dynamic from 'next/dynamic'
 import {
@@ -484,6 +485,7 @@ export function Compare() {
                     filings
                       ? {
                           Status: phase(i),
+                          GMP: <PremiumValue i={i} />,
                           Opens: dt(i.open),
                           Closes: dt(i.close),
                           'Price band': i.low ? rs(i.low) + ' – ' + rs(i.high) : '—',
@@ -669,7 +671,7 @@ export function Calculator() {
     price: (i?.high || 0) / 100,
     lot: i?.lot || 1,
     lots: 1,
-    gmp: (i ? last(i)?.gmp || 0 : 0) / 100,
+    gmp: (i ? currentGmp(i)?.gmp || 0 : 0) / 100,
     fees: 0,
     tax: 0,
     cash: 100000,
@@ -680,7 +682,7 @@ export function Calculator() {
     price: 'Offer price ₹',
     lot: 'Shares per lot',
     lots: 'Number of lots',
-    gmp: 'GMP per share ₹',
+    gmp: 'Assumed price change per share ₹',
     fees: 'Total charges ₹',
     tax: 'Tax on profit %',
     cash: 'Portfolio value ₹',
@@ -712,7 +714,12 @@ export function Calculator() {
           set={(key) => {
             pick(key)
             const t = s.ipos.find((i) => i.id === key)!
-            set({ ...v, price: (t.high || 0) / 100, lot: t.lot || 1, gmp: (last(t)?.gmp || 0) / 100 })
+            set({
+              ...v,
+              price: (t.high || 0) / 100,
+              lot: t.lot || 1,
+              gmp: (currentGmp(t)?.gmp || 0) / 100,
+            })
           }}
         />
       </Title>
@@ -794,9 +801,9 @@ export function Calculator() {
               </table>
             </div>
             <p>
-              The middle scenario adds GMP to the offer price. The other two shift it by the chosen
-              percentage points, with a floor of zero. Missing GMP defaults to a zero adjustment. These
-              are hypothetical figures.
+              The middle scenario adds your assumed change to the offer price. The other two apply your
+              spread. Without a current GMP quote, the starting assumption is no change. All scenarios
+              are hypothetical.
             </p>
           </Panel>
         </>

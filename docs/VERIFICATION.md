@@ -7,14 +7,14 @@ On 21 and 22 December 2026, Node 24.22.3 with npm 11 ran the following checks in
 | Check | Observed result |
 | --- | --- |
 | TypeScript and Next.js production build | Passed with Next.js 16.5.3 |
-| Vitest | 11 passed, including PostgreSQL 18 integration and a local HTTP provider |
+| Vitest | 12 passed, including PostgreSQL 18 integration and a local HTTP provider |
 | Playwright | Five workflows passed in Chromium. Desktop and 375 px mobile checks passed. Manual screenshot review included 390, 1280 and 1440 px viewports. |
 | Runtime dependencies | npm audit --omit=dev reported zero vulnerabilities at check time |
 | Background processing | Separate worker produced successful passes without browser input. Two owners received separate events after crossing. Failed transport, retry and concurrent claiming produced one successful delivery per intended recipient in the test. |
 | Supabase | A free Mumbai project was provisioned. The private schema had 34 tables, all RLS-enabled. The HTTPS board returned three plans, reviewed public summaries and no anonymous execute permission on the account function. |
 | Vercel | Production deployment reached READY. The home page, /api/health and /api/state returned HTTP 200. Health identified the limited Supabase HTTPS connection. |
 
-The test suite exercises local signup, verification capture, login, alert creation, disable controls, local mail capture, ownership, consent links, session isolation, watchlist, research fallback, portfolio editing, calculator arithmetic, mobile navigation, webhook validation and replay, free-plan enforcement, stale observation suppression, rolling threshold reset, missed data and look-ahead filtering. Supabase HTTPS policies were exercised with separate identities in an isolated PostgreSQL test cluster. The production board was checked anonymously after importing the reviewed summaries. A browser regression test covers an empty Open tab, mobile navigation and issuer references. No external messages, payments or synthetic production issues were used.
+The test suite exercises local signup, verification capture, login, alert creation, disable controls, local mail capture, ownership, consent links, session isolation, watchlist, research fallback, portfolio editing, calculator arithmetic, mobile navigation, webhook validation and replay, free-plan enforcement, stale observation suppression, rolling threshold reset, missed data and look-ahead filtering. Supabase HTTPS policies were exercised with separate identities in an isolated PostgreSQL test cluster. The production board was checked anonymously after importing the reviewed summaries. A browser regression test covers an empty Open tab, mobile navigation, issuer references and missing GMP. Unit tests cover zero and negative premiums, the staleness cutoff, disputed values and obsolete provider fields. No external messages, payments or synthetic production issues were used.
 
 ## What remains
 

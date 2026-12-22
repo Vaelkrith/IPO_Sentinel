@@ -26,6 +26,13 @@ test('filings remain visible at the end of bidding, including on mobile', async 
   )
   await page.goto('/')
   const table = page.locator('.tracker')
+  const gmp = table.getByRole('columnheader', { name: /GMP/ })
+  await expect(gmp).toBeVisible()
+  await expect(table.locator('.gmp-quote').first()).toHaveText('—')
+  await expect(table.getByRole('link', { name: /SEBI advisory/ })).toHaveAttribute(
+    'href',
+    /sebi.gov.in.*106308.html/,
+  )
   await expect(table.locator('tbody tr').first()).toContainText('Anjali LabTech')
   await expect(table.getByRole('button', { name: /^All 10/ })).toBeVisible()
   await expect(table.getByText('Krishna Buildspace')).toBeVisible()
@@ -38,11 +45,14 @@ test('filings remain visible at the end of bidding, including on mobile', async 
   await table.getByRole('button', { name: 'Open', exact: true }).click()
   await table.getByText('Show all 10 IPOs').click()
   await page.setViewportSize({ width: 375, height: 812 })
+  await expect(gmp).toBeInViewport({ ratio: 1 })
+  await expect(table.locator('.gmp-quote').first()).toBeVisible()
   await expect(table.locator('tbody tr').first()).toContainText('Closed')
   await expect(table.getByText('Krishna Buildspace')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await table.getByText('Krishna Buildspace').click()
   await expect(page.getByText('₹14,960')).toBeVisible()
+  await expect(page.locator('.premium-detail')).toContainText('Unavailable')
   await expect(page.getByRole('link', { name: /Red herring prospectus/ })).toHaveAttribute(
     'href',
     /www\.sebi\.gov\.in\/filings\//,
