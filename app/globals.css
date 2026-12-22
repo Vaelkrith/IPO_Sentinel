@@ -168,6 +168,7 @@ nav .active:after {
   gap: 17px;
 }
 .search {
+  white-space: nowrap;
   height: 36px;
   width: 210px;
   padding: 0 10px;
@@ -999,7 +1000,7 @@ progress::-webkit-progress-value {
     width: 94%;
   }
   .search {
-    width: 165px;
+    width: 180px;
   }
   .mini {
     width: 30%;
@@ -1533,5 +1534,117 @@ pre {
   .values > div,
   .item {
     padding: 12px 15px;
+  }
+}
+.monogram {
+  font-size: 13px;
+  font-weight: 720;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--c) 16%, var(--panel));
+}
+.statdots {
+  position: absolute;
+  display: flex;
+  gap: 3px;
+  top: 48%;
+  right: 8%;
+}
+.statdots i {
+  width: 5px;
+  height: 19px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.statdots .counted {
+  background: var(--c);
+}
+.badge.Closed {
+  --c: var(--sub);
+}
+.badge.Upcoming {
+  --c: var(--violet);
+}
+.badge.Listed {
+  --c: var(--blue);
+}
+.sizebar {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+.sizebar b {
+  font-weight: 560;
+  color: var(--mint);
+  white-space: nowrap;
+}
+.sizebar:hover {
+  color: var(--mint);
+}
+.bartrack,
+.bartrack span {
+  display: block;
+  height: 6px;
+  background: var(--line);
+  border-radius: 4px;
+  margin-top: 7px;
+}
+.bartrack span {
+  background: var(--mint);
+}
+.issuesizes small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.filingtable .company {
+  white-space: normal;
+  max-width: 247px;
+}
+.compactdates {
+  display: none;
+}
+@media (max-width: 1190px) {
+  .filingtable td,
+  .filingtable th {
+    font-size: 12px;
+  }
+  .filingtable .company {
+    max-width: 181px;
+  }
+}
+@media (max-width: 730px) {
+  .filingtable .minimum {
+    display: none;
+  }
+  .filingtable .compactdates {
+    display: block;
+  }
+  .statdots {
+    gap: 2px;
+  }
+  .statdots i {
+    height: 12px;
+    width: 4px;
+  }
+}
+@media (max-width: 520px) {
+  .filingtable td.amount,
+  .filingtable tr > *:nth-last-child(2) {
+    display: none;
+  }
+  .filingtable .company {
+    max-width: 195px;
+  }
+  .filingtable .badge {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .filingstat small {
+    font-size: 11px;
+  }
+  .filingstat .statdots {
+    top: 44%;
   }
 }

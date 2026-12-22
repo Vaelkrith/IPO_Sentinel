@@ -136,6 +136,22 @@ export function Tip({ term }: { term: string }) {
   )
 }
 export function Logo({ i }: { i: IPO }) {
+  if (!i.logo && i.filingUrl) {
+    const color = ['blue', 'mint', 'violet', 'gold', 'red'][i.name.charCodeAt(0) % 5]
+    return (
+      <span
+        aria-hidden
+        className="logo monogram"
+        style={{ '--c': 'var(--' + color + ')' } as React.CSSProperties}
+      >
+        {i.name
+          .split(' ')
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join('')}
+      </span>
+    )
+  }
   const n = (Number(i.id.slice(-2)) - 1) % 8
   const parts = [
     <g key="a" fill="#18a571">

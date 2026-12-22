@@ -1,6 +1,7 @@
 import { type DB, one, rows, tx, requireThat, demo } from './db'
 import { type IPO, day } from './model'
 import { recordSchema } from './schema'
+import { publicIssue } from './filings'
 import Decimal from 'decimal.js'
 import { z } from 'zod'
 
@@ -95,7 +96,7 @@ export async function market(c: DB): Promise<IPO[]> {
           Date.parse(last.at) - Date.parse(p.at) < 1800000 &&
           Math.abs(p.gmp - last.gmp) > i.high! * 0.05,
       )
-    return i
+    return publicIssue(i)
   })
 }
 let cache: { time: number; data: IPO[] } | undefined

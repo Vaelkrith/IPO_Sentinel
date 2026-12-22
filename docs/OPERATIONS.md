@@ -11,6 +11,15 @@ Start with a dedicated PostgreSQL database, preferably Supabase in the same regi
 5. Configure APP_ORIGIN without a trailing slash, random distinct CRON_SECRET and UNSUBSCRIBE_SECRET values of at least 32 bytes, and all other applicable values from .env.example. A private backend can run on Node 24 using `npm ci`, `npm run build`, `npm start` and `npm run worker` with exported variables. The CLI scripts do not automatically read .env.local. Use the environment of the service manager or Node's --env-file option.
 6. Import this repository to Vercel using the Next.js preset, Node 24, project root and the provided vercel.json. Use environment-specific sensitive variables. Deploy a staging branch, check /api/health and /api/state, and run a consented staging test. Rebuild after environment changes.
 
+### Publish reviewed public filings
+
+The limited board uses [reviewed issuer summaries](../supabase/filings.json). Each links to a red herring prospectus in [SEBI’s register](https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=11). Check issuer notices or final prospectuses for pricing. Market quotes and listing results need separate sources.
+
+1. Check for amendments, withdrawals and date changes in the register. Record an original summary and the actual review time. Use a stable ID derived from the SEBI filing number. Include only publicly shareable facts. Record prices and sizes in integer paise. Leave missing prices or lots absent. A cap-based amount uses offered shares multiplied by the top of the price band. Company names omit corporate suffixes.
+2. The status model uses the opening date at 10 am and the closing date at 5 pm in India unless verified terms differ. Brokers may close earlier. An elapsed bid window alone never confirms listing.
+3. Run `npx tsx scripts/filings.ts > /tmp/reviewed-filings.sql` to validate and generate SQL. Review the output before applying it to the intended database with a trusted SQL editor. It records terms history and audit events for changed rows. Replaying a snapshot preserves original review dates and skips locked, archived and newer records. Removing a file entry does not delete a database record. Archive withdrawn issues explicitly.
+4. Check the count returned by `select jsonb_array_length(public.sentinel_board()->'ipos');` and open `/ipos` signed out. A Git push alone does not change the hosted data.
+
 ### Scheduled jobs
 
 Choose one independent scheduler. Run `npm run worker` on a supervised, continuously running Node 24 process. It runs immediately and waits one minute between passes. Run `npm run worker -- --once` for a single pass. Alternatively use deployment/vercel-pro.json as the Vercel configuration for a Pro deployment with the private server connection. Vercel Cron adds the CRON_SECRET authorization header automatically. The base configuration does not schedule paid jobs. Check the function timeout and feed latency before using serverless polling. For many feeds prefer a dedicated worker.

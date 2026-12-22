@@ -414,8 +414,10 @@ export default function Terminal() {
           )}
           {s.limited && (
             <p className="note">
-              Public data only · {s.ipos.length === 0 ? 'No authorised market feed is connected. ' : ''}
-              Email delivery is offline. You can save preferences and rules.
+              {s.ipos.length === 0
+                ? 'No public IPOs are available yet.'
+                : 'Selected public filings · Dates and terms may change. Check broker cutoffs.'}{' '}
+              Email alerts are offline.
             </p>
           )}
           {s.config.announcement && <p className="note">{s.config.announcement}</p>}

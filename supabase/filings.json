@@ -1,0 +1,234 @@
+[
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106311",
+      "name": "Sagar Defence Engineering",
+      "category": "Mainboard",
+      "sector": "Defence technology",
+      "about": "Designs and makes unmanned vehicles for use on land, at sea and in the air.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sagar-defence-engineering-limite-rhp_106311.html",
+      "open": "2026-12-22T10:00:00+05:30",
+      "close": "2026-12-24T17:00:00+05:30",
+      "pe": 201.52,
+      "peer": 109.75,
+      "fresh": 1200000000000,
+      "ofs": 2209500000000,
+      "size": 3409500000000,
+      "noticeUrl": "https://www.sagardefence.com/investor-relations",
+      "low": 9300,
+      "high": 9800,
+      "lot": 153
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106295",
+      "name": "Krishna Buildspace",
+      "category": "Mainboard",
+      "sector": "Construction",
+      "about": "Plans, designs and builds infrastructure projects under engineering, procurement and construction contracts.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
+      "open": "2026-12-22T10:00:00+05:30",
+      "close": "2026-12-24T17:00:00+05:30",
+      "pe": 16.41,
+      "peer": 194.48,
+      "fresh": 122400000000,
+      "ofs": 12240000000,
+      "size": 134640000000,
+      "shares": 9900000,
+      "noticeUrl": "https://krishna.build/assets/docs/Price_Band_Advertisement.pdf?v=1",
+      "low": 12900,
+      "high": 13600,
+      "lot": 110
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106294",
+      "name": "Supreet Chemicals",
+      "category": "Mainboard",
+      "sector": "Specialty chemicals",
+      "about": "Produces chemical intermediates using multi-step reactions and processing techniques.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
+      "open": "2026-12-22T10:00:00+05:30",
+      "close": "2026-12-24T17:00:00+05:30",
+      "fresh": 400000000000,
+      "ofs": 0,
+      "size": 400000000000
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106285",
+      "name": "Anjali LabTech",
+      "category": "Mainboard",
+      "sector": "Lab-grown diamonds",
+      "about": "Designs and supplies diamond growth equipment and produces lab-grown diamonds.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/anjali-labtech-limited-rhp_106285.html",
+      "open": "2026-12-18T10:00:00+05:30",
+      "close": "2026-12-22T17:00:00+05:30",
+      "fresh": 925000000000,
+      "ofs": 175000000000,
+      "size": 1100000000000
+    }
+  },
+  {
+    "at": "2026-12-22T15:04:22Z",
+    "profile": {
+      "id": "sebi-106262",
+      "name": "Carlsberg India",
+      "category": "Mainboard",
+      "sector": "Beverages",
+      "about": "Makes and sells beer in India as part of the Carlsberg Group. This offer sells existing shares.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/carlsberg-india-limited-rhp_106262.html",
+      "open": "2026-12-17T10:00:00+05:30",
+      "close": "2026-12-21T17:00:00+05:30",
+      "pe": 62.96,
+      "peer": 87.13,
+      "fresh": 0,
+      "ofs": 3672802697500,
+      "size": 3672802697500,
+      "shares": 86418887,
+      "noticeUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/carlsberg-india-limited-prospectus_106410.html",
+      "low": 40400,
+      "high": 42500,
+      "lot": 35,
+      "final": 42500
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106258",
+      "name": "Hotel Polo Towers",
+      "category": "Mainboard",
+      "sector": "Hospitality",
+      "about": "Operates hotels and resorts and develops boutique properties under the Chapter by Polo brand.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/hotel-polo-towers-limited-rhp_106258.html",
+      "open": "2026-12-17T10:00:00+05:30",
+      "close": "2026-12-21T17:00:00+05:30",
+      "fresh": 250000000000
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106261",
+      "name": "UJIN Pharma",
+      "category": "Mainboard",
+      "sector": "Chemical distribution",
+      "about": "Distributes solvents, chemicals and pharmaceutical ingredients. A subsidiary recovers solvents for reuse.",
+      "exchange": "NSE / BSE",
+      "registrar": "KFin Technologies",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/ujin-pharma-limited-rhp_106261.html",
+      "open": "2026-12-17T10:00:00+05:30",
+      "close": "2026-12-21T17:00:00+05:30",
+      "shares": 19151400
+    }
+  },
+  {
+    "at": "2026-12-22T15:04:22Z",
+    "profile": {
+      "id": "sebi-106247",
+      "name": "Sillverton Industries",
+      "category": "Mainboard",
+      "sector": "Paper and packaging",
+      "about": "Makes printing paper, kraft paper, cupstock and specialty paper for packaging.",
+      "exchange": "NSE / BSE",
+      "registrar": "Bigshare Services",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sillverton-industries-limited-rhp_106247.html",
+      "open": "2026-12-16T10:00:00+05:30",
+      "close": "2026-12-18T17:00:00+05:30",
+      "fresh": 255800000000,
+      "shares": 59027777,
+      "ofs": 169200000000,
+      "size": 425000000000,
+      "low": 6800,
+      "high": 7200,
+      "final": 7200,
+      "lot": 208,
+      "noticeUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sillverton-industries-limited-prospectus_106404.html"
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106220",
+      "name": "APPL Containers",
+      "category": "Mainboard",
+      "sector": "Container manufacturing",
+      "about": "Manufactures containers at its plant in Bhavnagar, Gujarat and also offers leasing.",
+      "exchange": "NSE / BSE",
+      "registrar": "Bigshare Services",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/appl-containers-limited-rhp_106220.html",
+      "open": "2026-12-17T10:00:00+05:30",
+      "close": "2026-12-21T17:00:00+05:30",
+      "pe": 69.76,
+      "peer": 44.79,
+      "fresh": 100737000000,
+      "ofs": 205978500000,
+      "size": 306715500000,
+      "shares": 3745000,
+      "noticeUrl": "https://www.applcontainers.com/documents/investors-downloads/offer-documents/price-band-ad.pdf",
+      "low": 77400,
+      "high": 81900,
+      "lot": 18
+    }
+  },
+  {
+    "at": "2026-12-21T13:14:30Z",
+    "profile": {
+      "id": "sebi-106218",
+      "name": "Svatantra Microfin",
+      "category": "Mainboard",
+      "sector": "Microfinance",
+      "about": "Provides small loans to households and entrepreneurs as a non-banking microfinance company.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/svatantra-microfin-limited-rhp_106218.html",
+      "open": "2026-12-16T10:00:00+05:30",
+      "close": "2026-12-18T17:00:00+05:30",
+      "fresh": 1365000000000,
+      "ofs": 750000000000,
+      "size": 2115000000000,
+      "low": 10400,
+      "high": 11000,
+      "lot": 136,
+      "final": 11000,
+      "shares": 192382725,
+      "noticeUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/svatantra-microfin-limited-prospectus_106385.html"
+    }
+  },
+  {
+    "at": "2026-12-22T15:04:22Z",
+    "profile": {
+      "id": "sebi-106412",
+      "name": "Oswal Cables",
+      "category": "Mainboard",
+      "sector": "Electrical equipment",
+      "about": "Makes high-voltage conductors and cables for power networks and railway signalling.",
+      "exchange": "NSE / BSE",
+      "registrar": "MUFG Intime India",
+      "filingUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-rhp_106412.html",
+      "open": "2026-12-28T10:00:00+05:30",
+      "close": "2026-12-30T17:00:00+05:30",
+      "fresh": 300000000000
+    }
+  }
+]

@@ -2,6 +2,10 @@
 
 A Next.js 16 and PostgreSQL application for following Indian public issues, comparing unofficial premiums with bids and recording alert crossings. Amounts are integer paise. Times are displayed in Asia/Kolkata.
 
+[Open IPO Sentinel](https://ipo-sentinel.vercel.app) · [Browse all IPOs](https://ipo-sentinel.vercel.app/ipos)
+
+The hosted board contains selected mainboard issues reviewed on 21 and 22 December 2026. Open an issue for its original SEBI filing and the issuer’s price notice when available. The board updates bid status using the calendar. Adding new filings currently requires editorial review. Live quotes, subscription updates and email delivery are offline in this configuration.
+
 ## Run the full demonstration
 
 Use Node 24 and npm on a supported, non-root Linux, macOS or Windows account. A local PostgreSQL binary is supplied by the embedded-postgres development package. Run from the project root.

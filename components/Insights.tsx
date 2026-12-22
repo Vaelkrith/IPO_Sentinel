@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { filingsOnly } from '@/lib/filings'
+import { OfferDetail } from './Filings'
 import dynamic from 'next/dynamic'
 import {
   ArrowLeft,
@@ -235,6 +237,7 @@ export function Detail({ i }: { i: IPO }) {
   const [span, set] = useState('7D'),
     [metric, pick] = useState('GMP ₹')
   const sentiment = i.market
+  if (filingsOnly(s)) return <OfferDetail i={i} />
   return (
     <>
       <Link to="/ipos" className="back">
@@ -451,6 +454,7 @@ export function Compare() {
   const { s } = useApp(),
     [ids, set] = useState([selected(s.ipos)?.id || '', s.ipos[1]?.id || '', ''])
   const arr = s.ipos.filter((i) => ids.includes(i.id))
+  const filings = filingsOnly(s)
   return (
     <>
       <Title title="Compare IPOs" sub="Select up to three issues. All premiums are unofficial." />
@@ -465,28 +469,43 @@ export function Compare() {
             />
           ))}
         </div>
-        <Panel title="GMP by issue">
-          <Lines issues={arr} metric="GMP %" span="All" />
-        </Panel>
+        {!filings && (
+          <Panel title="GMP by issue">
+            <Lines issues={arr} metric="GMP %" span="All" />
+          </Panel>
+        )}
         <div className="thirds">
           {arr.map((i) => {
             const r = scores(i, s.config.weights)
             return (
               <Panel key={i.id} title={<Link to={'/ipo/' + i.id}>{i.name}</Link>}>
                 <Values
-                  v={{
-                    Amount: rs(min(i)),
-                    GMP: pct(premium(i, last(i)?.gmp)),
-                    QIB: x(bids(i)?.qib),
-                    Subscribed: x(bids(i)?.total),
-                    Opportunity: r.opportunity,
-                    Risk: r.risk,
-                    Confidence: r.conf,
-                    'P/E': i.pe,
-                  }}
+                  v={
+                    filings
+                      ? {
+                          Status: phase(i),
+                          Opens: dt(i.open),
+                          Closes: dt(i.close),
+                          'Price band': i.low ? rs(i.low) + ' – ' + rs(i.high) : '—',
+                          'Lot size': i.lot,
+                          'One lot at cap': rs(min(i)),
+                          'Issue size': cr(i.size),
+                          Registrar: i.registrar,
+                        }
+                      : {
+                          Amount: rs(min(i)),
+                          GMP: pct(premium(i, last(i)?.gmp)),
+                          QIB: x(bids(i)?.qib),
+                          Subscribed: x(bids(i)?.total),
+                          Opportunity: r.opportunity,
+                          Risk: r.risk,
+                          Confidence: r.conf,
+                          'P/E': i.pe,
+                        }
+                  }
                 />
                 <p>
-                  {r.label} · {stamp(i.observed)}
+                  {filings ? i.source : r.label} · {stamp(i.observed)}
                 </p>
               </Panel>
             )

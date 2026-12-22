@@ -7,6 +7,9 @@ export type Profile = {
   category: Category
   sector?: string
   industry?: string
+  filingUrl?: string
+  noticeUrl?: string
+  shares?: number
   logo?: string
   exchange?: string
   open?: string

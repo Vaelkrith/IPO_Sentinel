@@ -42,6 +42,8 @@ import {
   stale,
 } from '@/lib/model'
 import { useApp, Link, Panel, Select, More, Logo, StarButton, Empty, Spark, Tip, Title } from './ui'
+import { filingsOnly, offerOrder } from '@/lib/filings'
+import { FilingStats, OfferSizes } from './Filings'
 import dynamic from 'next/dynamic'
 const Lines = dynamic(() => import('./Lines'), {
   ssr: false,
@@ -198,6 +200,8 @@ function value(i: IPO, k: string, w: number[]) {
       return premium(i, last(i)?.gmp)
     case 'Subscribed':
       return bids(i)?.total
+    case 'Opens':
+      return i.open
     case 'Closes':
       return i.close
     case 'Min. investment':
@@ -214,7 +218,8 @@ function value(i: IPO, k: string, w: number[]) {
 }
 export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch?: boolean }) {
   const { s, ipos, go } = useApp(),
-    [tab, choose] = useState(wide ? 'All' : 'Open'),
+    filings = filingsOnly(s),
+    [selected, choose] = useState(''),
     [filter, show] = useState(false),
     [q, search] = useState(''),
     [order, sort] = useState(''),
@@ -222,11 +227,12 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     [page, jump] = useState(0),
     [f, set] = useState<Record<string, string>>({})
   const issues = watch ? s.ipos.filter((i) => s.watch.includes(i.id)) : ipos
-  const groups = [...(wide ? ['All'] : []), 'Open', 'Upcoming', 'Closed', 'Listed']
+  const tab = selected || (wide || filings || !issues.some((i) => phase(i) === 'Open') ? 'All' : 'Open')
+  const groups = ['All', 'Open', 'Upcoming', 'Closed', 'Listed']
   const list = (t: string) => issues.filter((i) => t === 'All' || phase(i) === t)
   const pick = (k: string) => {
     sort(k)
-    setAsc(k === order ? !asc : k === 'Company' || k === 'Closes' || k === 'Sector')
+    setAsc(k === order ? !asc : k === 'Company' || k === 'Opens' || k === 'Closes' || k === 'Sector')
     jump(0)
   }
   const match = list(tab).filter(
@@ -244,9 +250,26 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
     match.sort((a, b) => {
       const l = value(a, order, s.config.weights),
         r = value(b, order, s.config.weights)
-      return l == null ? 1 : r == null ? -1 : (l < r ? -1 : l > r ? 1 : 0) * (asc ? 1 : -1)
+      return l == null
+        ? r == null
+          ? 0
+          : 1
+        : r == null
+          ? -1
+          : (l < r ? -1 : l > r ? 1 : 0) * (asc ? 1 : -1)
     })
+  else if (tab === 'All' || filings) match.sort(offerOrder)
   const length = wide ? 15 : 7
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(match.length / length) - 1))
+  const filingSort = [
+    'Company',
+    'Opens',
+    'Closes',
+    'Price band',
+    'Issue size',
+    'Min. investment',
+    'Sector',
+  ]
   const filtered = Object.values(f).some(Boolean) || q
   const title = (v: string, txt = v) => (
     <th>
@@ -258,7 +281,7 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
   )
   return (
     <Panel
-      className="tracker"
+      className={filings ? 'tracker filingtable' : 'tracker'}
       title={wide ? (watch ? 'Saved IPOs' : 'IPO directory') : 'IPO tracker'}
       action={<div className="row">{!wide && <More to="/ipos" />}</div>}
     >
@@ -316,11 +339,9 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
             </Select>
           </label>
           {Object.entries({
-            g: 'Min GMP %',
-            d: 'Min demand ×',
+            ...(filings ? {} : { g: 'Min GMP %', d: 'Min demand ×', r: 'Max risk' }),
             m: 'Max investment ₹',
             size: 'Min issue ₹ Cr',
-            r: 'Max risk',
             close: 'Close by',
           }).map(([key, name]) => (
             <label key={key}>
@@ -335,7 +356,12 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
               />
             </label>
           ))}
-          <Select label="Sort by" value={order} onChange={pick} items={['', ...opts]} />
+          <Select
+            label="Sort by"
+            value={order}
+            onChange={pick}
+            items={['', ...(filings ? filingSort : opts)]}
+          />
           <button
             className="btn"
             onClick={() => {
@@ -354,21 +380,34 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
           <thead>
             <tr>
               {title('Company')}
-              {title('Price band')}
-              {title('GMP')}
-              <th>7D trend</th>
-              {title('Subscribed')}
-              {wide && title('Min. investment', 'Min. invest')}
-              {wide && title('Issue size')}
-              {wide && title('Risk')}
-              {tab === 'Listed'
-                ? title('Listing gain', 'Gain')
-                : title('Closes', tab === 'Upcoming' ? 'Opens' : 'Closes')}
+              {filings ? (
+                <>
+                  {title('Price band')}
+                  <th>Status</th>
+                  {title('Opens')}
+                  {title('Closes')}
+                  {wide && title('Min. investment', 'Min. invest')}
+                  {title('Issue size')}
+                </>
+              ) : (
+                <>
+                  {title('Price band')}
+                  {title('GMP')}
+                  <th>7D trend</th>
+                  {title('Subscribed')}
+                  {wide && title('Min. investment', 'Min. invest')}
+                  {wide && title('Issue size')}
+                  {wide && title('Risk')}
+                  {tab === 'Listed'
+                    ? title('Listing gain', 'Gain')
+                    : title(tab === 'Upcoming' ? 'Opens' : 'Closes')}{' '}
+                </>
+              )}
               <th />
             </tr>
           </thead>
           <tbody>
-            {match.slice(page * length, (page + 1) * length).map((i) => {
+            {match.slice(currentPage * length, (currentPage + 1) * length).map((i) => {
               const p = last(i),
                 v = premium(i, p?.gmp),
                 a = i.g
@@ -392,8 +431,13 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
                       <span>
                         {i.name}
                         <small>
-                          {wide ? phase(i) + ' · ' : ''}
+                          {!filings && (wide || tab === 'All') ? phase(i) + ' · ' : ''}
                           {i.sector || i.category}
+                          {filings && (
+                            <span className="compactdates">
+                              {dt(i.open)} – {dt(i.close)}
+                            </span>
+                          )}
                         </small>
                       </span>
                     </Link>
@@ -402,37 +446,67 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
                     {i.low && i.low !== i.high ? rs(i.low) + ' – ' : ''}
                     {rs(i.high)}
                   </td>
-                  <td title={(p?.source || 'Unavailable') + ' · ' + stamp(p?.at)}>
-                    <b>{rs(p?.gmp)}</b>
-                    <small className={(v ?? 0) < 0 ? 'negative' : 'mint'}>
-                      {pct(v)}
-                      {p?.disputed
-                        ? ' · disputed'
-                        : p && phase(i) === 'Open' && stale(p.at)
-                          ? ' · stale'
-                          : ''}
-                    </small>
-                  </td>
-                  <td>
-                    <Spark data={a} color={a.at(-1)! < a[0] ? 'var(--red)' : 'var(--mint)'} />
-                  </td>
-                  <td>{x(bids(i)?.total)}</td>
-                  {wide && (
+                  {filings ? (
                     <>
-                      <td>{rs(min(i))}</td>
-                      <td>{cr(i.size)}</td>
-                      <td>{r.risk ?? '—'}</td>
+                      <td>
+                        <span className={'badge ' + phase(i)}>{phase(i)}</span>
+                      </td>
+                      <td>{dt(i.open)}</td>
+                      <td>{dt(i.close)}</td>
+                      {wide && <td className="minimum">{rs(min(i))}</td>}
+                      <td className="amount">
+                        {i.size ? (
+                          cr(i.size)
+                        ) : i.shares ? (
+                          <>
+                            {num(i.shares)}
+                            <small>shares</small>
+                          </>
+                        ) : i.fresh ? (
+                          <>
+                            {cr(i.fresh)}
+                            <small>fresh issue</small>
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td title={(p?.source || 'Unavailable') + ' · ' + stamp(p?.at)}>
+                        <b>{rs(p?.gmp)}</b>
+                        <small className={(v ?? 0) < 0 ? 'negative' : 'mint'}>
+                          {pct(v)}
+                          {p?.disputed
+                            ? ' · disputed'
+                            : p && phase(i) === 'Open' && stale(p.at)
+                              ? ' · stale'
+                              : ''}
+                        </small>
+                      </td>
+                      <td>
+                        <Spark data={a} color={a.at(-1)! < a[0] ? 'var(--red)' : 'var(--mint)'} />
+                      </td>
+                      <td>{x(bids(i)?.total)}</td>
+                      {wide && (
+                        <>
+                          <td>{rs(min(i))}</td>
+                          <td>{cr(i.size)}</td>
+                          <td>{r.risk ?? '—'}</td>
+                        </>
+                      )}
+                      <td>
+                        {tab === 'Listed' ? (
+                          pct(gain(i))
+                        ) : today ? (
+                          <span className="today">Today</span>
+                        ) : (
+                          dt(tab === 'Upcoming' ? i.open : i.close)
+                        )}
+                      </td>
                     </>
                   )}
-                  <td>
-                    {tab === 'Listed' ? (
-                      pct(gain(i))
-                    ) : today ? (
-                      <span className="today">Today</span>
-                    ) : (
-                      dt(tab === 'Upcoming' ? i.open : i.close)
-                    )}
-                  </td>
                   <td>
                     <StarButton i={i} />
                   </td>
@@ -444,23 +518,40 @@ export function Tracker({ wide = false, watch = false }: { wide?: boolean; watch
       </div>
       {!match.length && (
         <Empty>
-          {watch && !issues.length
-            ? 'Select a star beside an IPO to save it here.'
-            : filtered
-              ? 'No IPOs match these filters.'
-              : 'No ' + (tab === 'All' ? '' : tab.toLowerCase()) + ' issues available.'}
+          {watch && !issues.length ? (
+            'Select a star beside an IPO to save it here.'
+          ) : filtered ? (
+            'No IPOs match these filters.'
+          ) : !issues.length && !watch && s.ipos.length ? (
+            'No issues in this category. Select All in the category menu to see available IPOs.'
+          ) : (
+            <>
+              No {tab === 'All' ? '' : tab.toLowerCase() + ' '}issues available.{' '}
+              {tab !== 'All' && !!issues.length && (
+                <button
+                  className="mint"
+                  onClick={() => {
+                    choose('All')
+                    jump(0)
+                  }}
+                >
+                  Show all {issues.length} IPOs
+                </button>
+              )}
+            </>
+          )}
         </Empty>
       )}
       {match.length > length && (
         <div className="between pad">
-          <button disabled={!page} className="btn" onClick={() => jump(page - 1)}>
+          <button disabled={!currentPage} className="btn" onClick={() => jump(currentPage - 1)}>
             Previous
           </button>
-          {page + 1} / {Math.ceil(match.length / length)}
+          {currentPage + 1} / {Math.ceil(match.length / length)}
           <button
-            disabled={(page + 1) * length >= match.length}
+            disabled={(currentPage + 1) * length >= match.length}
             className="btn"
-            onClick={() => jump(page + 1)}
+            onClick={() => jump(currentPage + 1)}
           >
             Next
           </button>
@@ -515,7 +606,10 @@ function Events({ list }: { list: ReturnType<typeof events> }) {
           <span>
             {i.name}
             <small>
-              {dt(date, { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} IST
+              {i.filingUrl
+                ? dt(date, { weekday: 'long' })
+                : dt(date, { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) +
+                  ' IST'}
             </small>
           </span>
           <em className={title}>{title}</em>
@@ -647,6 +741,7 @@ function Movers() {
 }
 export function Dashboard() {
   const { s, ipos, open } = useApp(),
+    filings = filingsOnly(s),
     [span, set] = useState('7D')
   const active = ipos.filter((i) => phase(i) === 'Open'),
     chart = active
@@ -671,9 +766,11 @@ export function Dashboard() {
             {dt(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
             <span className="dot" />{' '}
             <span title={stamp(latest)}>
-              {s.demo ? 'Demo data' : 'Updated'}
+              {s.demo ? 'Demo data' : filings ? 'Filings checked' : 'Updated'}
               {latest
-                ? ' · ' + dt(latest, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' IST'
+                ? filings
+                  ? ' · ' + stamp(latest)
+                  : ' · ' + dt(latest, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' IST'
                 : ' · unavailable'}
             </span>
           </>
@@ -685,7 +782,7 @@ export function Dashboard() {
           Create alert
         </button>
       </Title>
-      {s.prefs.mode === 'Beginner' && (
+      {!filings && s.prefs.mode === 'Beginner' && (
         <p className="note">
           <Tip term="GMP" /> measures informal pricing. <Tip term="Subscribed" /> measures demand. Both
           can change before listing.{' '}
@@ -694,62 +791,67 @@ export function Dashboard() {
           </Link>
         </p>
       )}
-      <Numbers />
+      {filings ? <FilingStats /> : <Numbers />}
       <div className="columns">
         <Tracker />
         <aside className="stack">
-          <Panel
-            className="trend"
-            title="GMP trends"
-            action={
-              <Select
-                label="Chart period"
-                value={span}
-                onChange={set}
-                items={['24H', '3D', '7D', 'All']}
-              />
-            }
-          >
-            <Lines issues={chart} span={span} metric="GMP %" compact />
-          </Panel>
+          {!filings && (
+            <Panel
+              className="trend"
+              title="GMP trends"
+              action={
+                <Select
+                  label="Chart period"
+                  value={span}
+                  onChange={set}
+                  items={['24H', '3D', '7D', 'All']}
+                />
+              }
+            >
+              <Lines issues={chart} span={span} metric="GMP %" compact />
+            </Panel>
+          )}
           <Panel className="schedule" title="Upcoming events" action={<More to="/calendar" />}>
             <Events list={upcoming.slice(0, 3)} />
           </Panel>
+          {filings && <OfferSizes />}
         </aside>
       </div>
-      <div className="thirds">
-        <Movers />
-        <Panel title="Recent listings" action={<More to="/analytics" />}>
-          {recent.slice(0, 4).map((i) => (
-            <Link to={'/ipo/' + i.id} key={i.id} className="pick">
-              <Logo i={i} />
-              {i.name}
-              <b className={gain(i)! < 0 ? 'negative' : 'mint'}>{pct(gain(i))}</b>
-            </Link>
-          ))}
-        </Panel>
-        <Panel title="Market sentiment">
-          <div className="inset">
-            {ipos[0]?.market ? (
-              <>
-                <strong className="big">{num(ipos[0].market.sentiment)} / 100</strong>
-                <progress value={ipos[0].market.sentiment} max="100" />
-                <p>
-                  {ipos[0].market.source} · {stamp(ipos[0].market.at)}
-                </p>
-              </>
-            ) : (
-              <p>Market sentiment unavailable.</p>
-            )}
-            <h3>Recent alerts</h3>
-            {s.history.slice(0, 3).map((e, n) => (
-              <p key={n}>{e.message}</p>
+      {!filings && (
+        <div className="thirds">
+          <Movers />
+          <Panel title="Recent listings" action={<More to="/analytics" />}>
+            {recent.slice(0, 4).map((i) => (
+              <Link to={'/ipo/' + i.id} key={i.id} className="pick">
+                <Logo i={i} />
+                {i.name}
+                <b className={gain(i)! < 0 ? 'negative' : 'mint'}>{pct(gain(i))}</b>
+              </Link>
             ))}
-            {!s.history.length && <p>No alerts triggered yet.</p>}
-            <More to="/alerts" label="Manage alerts" />
-          </div>
-        </Panel>
-      </div>
+          </Panel>
+          <Panel title="Market sentiment">
+            <div className="inset">
+              {ipos[0]?.market ? (
+                <>
+                  <strong className="big">{num(ipos[0].market.sentiment)} / 100</strong>
+                  <progress value={ipos[0].market.sentiment} max="100" />
+                  <p>
+                    {ipos[0].market.source} · {stamp(ipos[0].market.at)}
+                  </p>
+                </>
+              ) : (
+                <p>Market sentiment unavailable.</p>
+              )}
+              <h3>Recent alerts</h3>
+              {s.history.slice(0, 3).map((e, n) => (
+                <p key={n}>{e.message}</p>
+              ))}
+              {!s.history.length && <p>No alerts triggered yet.</p>}
+              <More to="/alerts" label="Manage alerts" />
+            </div>
+          </Panel>
+        </div>
+      )}
     </>
   )
 }

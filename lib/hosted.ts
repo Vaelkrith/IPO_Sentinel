@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { defaults, type Plan } from './model'
 import { z } from 'zod'
+import { publicIssue, offerOrder } from './filings'
 import { position, prefs, rule } from './schema'
 import { requireThat, Problem } from './db'
 export const hosted = () =>
@@ -37,6 +38,7 @@ export async function hostedAction(action: string, body: Record<string, unknown>
     const plan = data.plans.find((p: Plan) => p.id === 'Premium')
     return {
       ...data,
+      ipos: data.ipos.map(publicIssue).sort(offerOrder),
       plan: { ...plan, alerts: 3 },
       email: user?.email,
       config: { ...data.config, research: false },
